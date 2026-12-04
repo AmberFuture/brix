@@ -38,7 +38,7 @@ final class User
                 $name .= " " . $user[$value];
             }
             
-            $arResult[$user["ID"]] = trim($name);
+            $arResult[$user["ID"]] = htmlspecialcharsbx(trim($name));
         }
         
         return $arResult;

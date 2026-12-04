@@ -9,6 +9,7 @@ use Bitrix\Main\Grid\Panel\{Actions, Snippet, Types};
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\UI\Filter\Options as FilterOptions;
 use Bitrix\Main\UI\PageNavigation;
+use Bitrix\Main\Web\Json;
 use Bitrix\UI\Toolbar\Facade\Toolbar;
 use Brix\Helpers\{User, UserFields};
 use Brix\Tables\LinkedTaskFieldsTable;
@@ -420,7 +421,6 @@ class BrixLinkedListComponent extends CBitrixComponent
                 "offset" => $this->nav->getOffset(),
                 "limit" => $this->nav->getLimit(),
                 "order" => $this->sort["sort"],
-                "count_total" => true,
                 "cache" => [
                     "ttl" => 36000,
                     "cache_joins" => true
@@ -436,11 +436,11 @@ class BrixLinkedListComponent extends CBitrixComponent
             $users = User::getUserFormated($arUsersId);
 
             foreach ($result as $item) {
-                $fieldName = $item["FIELD_NAME"];
+                $fieldName = trim(Json::encode((string) $item["FIELD_NAME"]), '"');
                 $lang = !$item["FIELD_ID"] ? Loc::getMessage("BRIX_LINKEDTASKFIELDS_LINKED_LIST_COMPONENT_GRID_FIELD_DELETE", ["#FIELD#" => $fieldName]) : (!empty($item["LABEL"]) ? $item["LABEL"] : Loc::getMessage("BRIX_LINKEDTASKFIELDS_LINKED_LIST_COMPONENT_GRID_FIELD_NO_NAME", ["#FIELD#" => $fieldName]));
                 $textAct = ($item["ACTIVE"] === "Y") ? Loc::getMessage("BRIX_LINKEDTASKFIELDS_LINKED_LIST_COMPONENT_GRID_ACTION_DEACT") : Loc::getMessage("BRIX_LINKEDTASKFIELDS_LINKED_LIST_COMPONENT_GRID_ACTION_ACT");
                 $newActive = ($item["ACTIVE"] === "Y") ? "N" : "Y";
-                $label = !empty($item["LABEL"]) ? $item["LABEL"] : $item["FIELD_NAME"];
+                $label = !empty($item["LABEL"]) ? trim(Json::encode((string) $item["LABEL"]), '"') : $fieldName;
                 $actions = [];
 
                 if ($item["FIELD_ID"]) {

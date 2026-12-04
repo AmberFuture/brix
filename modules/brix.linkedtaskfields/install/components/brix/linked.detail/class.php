@@ -73,7 +73,9 @@ class BrixLinkedDetailComponent extends CBitrixComponent
      **/
     protected function prepareParams(): void
     {
-        $this->arResult["FIELD_NAME"] = $this->arParams["FIELD_NAME"] ?? "";
+        $this->arResult["FIELD_NAME"] = $this->arParams["FIELD_NAME"] ?
+            htmlspecialcharsbx((string) $this->arParams["FIELD_NAME"]) :
+            "";
     }
 
     /**
@@ -97,6 +99,13 @@ class BrixLinkedDetailComponent extends CBitrixComponent
                     "filter" => ["FIELD_NAME" => $this->arResult["FIELD_NAME"]]
                 ]
             );
+
+            if (empty($this->arResult["INFO"])) {
+                return;
+            }
+
+            $this->arResult["INFO"]["FIELD_NAME"] = $this->arResult["FIELD_NAME"];
+            $this->arResult["INFO"]["LABEL"] = htmlspecialcharsbx((string) $this->arResult["INFO"]["LABEL"]);
         }
     }
 

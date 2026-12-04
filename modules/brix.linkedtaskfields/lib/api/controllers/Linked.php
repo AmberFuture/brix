@@ -1,7 +1,9 @@
 <?php
 namespace Brix\Api\Controllers;
 
+use Bitrix\Main\Access\Exception\AccessException;
 use Bitrix\Main\Engine\{ActionFilter, Controller};
+use Brix\Helpers\User;
 use Brix\Tables\LinkedTaskFieldsTable;
 
 /**
@@ -26,7 +28,8 @@ final class Linked extends Controller
                     new ActionFilter\Authentication(),
                     new ActionFilter\HttpMethod([
                         ActionFilter\HttpMethod::METHOD_POST
-                    ])
+                    ]),
+                    new ActionFilter\Csrf()
                 ],
                 "postfilters" => []
             ];
@@ -42,16 +45,21 @@ final class Linked extends Controller
      * @param string $fieldName
      * @param bool $activity - change only the activity of an element
      * @return mixed
+     * @throws AccessException
      */
     public static function updateAction(array $fields, string $fieldName = "", bool $activity = false): mixed
     {
+        if (!User::isAccess()) {
+            throw new AccessException("Access denied");
+        }
+
         if (!$fields) {
             return ["error" => "There is no data to change"];
         }
 
         if (!empty($fieldName)) {
             $row = LinkedTaskFieldsTable::getByPrimary(
-                $fieldName,
+                self::clearFieldName($fieldName),
                 [
                     "select" => ["FIELD_NAME"]
                 ]
@@ -71,8 +79,6 @@ final class Linked extends Controller
         } else {
             return LinkedTaskFieldsTable::add($fields);
         }
-
-        return [];
     }
 
     /**
@@ -82,9 +88,14 @@ final class Linked extends Controller
      * @param array $fieldNames
      * @param string $all
      * @return void
+     * @throws AccessException
      */
     public static function updateMultiAction(array $fields, array $fieldNames = [], string $all = "N"): void
     {
+        if (!User::isAccess()) {
+            throw new AccessException("Access denied");
+        }
+
         if ($all === "Y") {
             $db = LinkedTaskFieldsTable::getList([
                 "select" => ["FIELD_NAME"]
@@ -94,7 +105,7 @@ final class Linked extends Controller
 
         if ($fieldNames) {
             foreach ($fieldNames as $fieldName) {
-                LinkedTaskFieldsTable::update($fieldName, $fields);
+                LinkedTaskFieldsTable::update(self::clearFieldName($fieldName), $fields);
             }
         }
     }
@@ -105,9 +116,14 @@ final class Linked extends Controller
      * @param array $fieldNames
      * @param string $all
      * @return void
+     * @throws AccessException
      */
     public static function deleteAction(array $fieldNames = [], string $all = "N"): void
     {
+        if (!User::isAccess()) {
+            throw new AccessException("Access denied");
+        }
+
         if ($all === "Y") {
             $db = LinkedTaskFieldsTable::getList([
                 "select" => ["FIELD_NAME"]
@@ -120,5 +136,16 @@ final class Linked extends Controller
                 LinkedTaskFieldsTable::delete($fieldName);
             }
         }
+    }
+
+    /**
+     * Clearing the field name
+     * 
+     * @param string $fieldName
+     * @return string
+     */
+    private static function clearFieldName(string $fieldName): string
+    {
+        return htmlspecialcharsbx($fieldName);
     }
 }
